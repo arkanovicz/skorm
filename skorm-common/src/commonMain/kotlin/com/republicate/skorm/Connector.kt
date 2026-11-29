@@ -3,7 +3,7 @@ package com.republicate.skorm
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
 
-/** A result set: [values] fetch rows on demand, [close] releases what backs them once the reader is done, exhausted or not. */
+/** A result set: [values] fetch rows on demand, [close] alone releases what backs them: every reader closes, rows exhausted or not. */
 class QueryResult @JvmOverloads constructor(
     val names: Array<String>,
     val values: Iterator<Array<Any?>>,

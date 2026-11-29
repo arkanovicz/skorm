@@ -3,6 +3,7 @@ package com.republicate.skorm.jdbc;
 import com.republicate.kson.Json;
 import com.republicate.skorm.QueryResult;
 import com.republicate.skorm.core.CoreProcessor;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,9 +39,23 @@ public class JsonColumnTest {
         }
     }
 
+    @AfterEach
+    public void tearDown() {
+        results.forEach(QueryResult::close);
+        connector.close();
+    }
+
+    private final java.util.List<QueryResult> results = new java.util.ArrayList<>();
+
+    private QueryResult query(String schema, String sql) throws Exception {
+        QueryResult result = connector.query(schema, sql);
+        results.add(result);
+        return result;
+    }
+
     @Test
     public void testJsonObjectColumn() throws Exception {
-        QueryResult result = connector.query("PUBLIC", "SELECT id, data FROM json_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT id, data FROM json_test WHERE id = 1");
 
         // Verify types array contains JSON
         assertEquals(2, result.getTypes().length);
@@ -59,7 +74,7 @@ public class JsonColumnTest {
 
     @Test
     public void testJsonArrayColumn() throws Exception {
-        QueryResult result = connector.query("PUBLIC", "SELECT data FROM json_test WHERE id = 2");
+        QueryResult result = query("PUBLIC", "SELECT data FROM json_test WHERE id = 2");
 
         assertEquals("JSON", result.getTypes()[0]);
 
@@ -70,7 +85,7 @@ public class JsonColumnTest {
 
     @Test
     public void testNullJsonColumn() throws Exception {
-        QueryResult result = connector.query("PUBLIC", "SELECT data FROM json_test WHERE id = 3");
+        QueryResult result = query("PUBLIC", "SELECT data FROM json_test WHERE id = 3");
 
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
@@ -81,7 +96,7 @@ public class JsonColumnTest {
     public void testComputedJsonColumn() throws Exception {
         // Test that computed JSON columns also get the correct type
         // H2's JSON_ARRAY function returns JSON type
-        QueryResult result = connector.query("PUBLIC",
+        QueryResult result = query("PUBLIC",
             "SELECT JSON_ARRAY(1, 2, 3) as arr, JSON_OBJECT('key': 'value') as obj");
 
         assertEquals(2, result.getTypes().length);
@@ -97,7 +112,7 @@ public class JsonColumnTest {
     @Test
     public void testProcessorFiltersJsonObject() throws Exception {
         // Test that CoreProcessor's downstreamFilter parses JSON objects
-        QueryResult result = connector.query("PUBLIC", "SELECT data FROM json_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT data FROM json_test WHERE id = 1");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
         String type = result.getTypes()[0];
@@ -115,7 +130,7 @@ public class JsonColumnTest {
     @Test
     public void testProcessorFiltersJsonArray() throws Exception {
         // Test that CoreProcessor's downstreamFilter parses JSON arrays
-        QueryResult result = connector.query("PUBLIC", "SELECT data FROM json_test WHERE id = 2");
+        QueryResult result = query("PUBLIC", "SELECT data FROM json_test WHERE id = 2");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
         String type = result.getTypes()[0];
@@ -133,7 +148,7 @@ public class JsonColumnTest {
     @Test
     public void testProcessorFiltersNullJson() throws Exception {
         // Test that null JSON values stay null
-        QueryResult result = connector.query("PUBLIC", "SELECT data FROM json_test WHERE id = 3");
+        QueryResult result = query("PUBLIC", "SELECT data FROM json_test WHERE id = 3");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
         String type = result.getTypes()[0];
@@ -153,7 +168,7 @@ public class JsonColumnTest {
             stmt.execute("INSERT INTO array_test VALUES (1, ARRAY[10, 20, 30])");
         }
 
-        QueryResult result = connector.query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
 
@@ -176,7 +191,7 @@ public class JsonColumnTest {
             stmt.execute("INSERT INTO array_test VALUES (1, ARRAY['alice', 'bob', 'charlie'])");
         }
 
-        QueryResult result = connector.query("PUBLIC", "SELECT names FROM array_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT names FROM array_test WHERE id = 1");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
 
@@ -198,7 +213,7 @@ public class JsonColumnTest {
             stmt.execute("INSERT INTO array_test VALUES (1, ARRAY[])");
         }
 
-        QueryResult result = connector.query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
 
@@ -217,7 +232,7 @@ public class JsonColumnTest {
             stmt.execute("INSERT INTO array_test VALUES (1, NULL)");
         }
 
-        QueryResult result = connector.query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
+        QueryResult result = query("PUBLIC", "SELECT nums FROM array_test WHERE id = 1");
         assertTrue(result.getValues().hasNext());
         Object[] row = result.getValues().next();
 

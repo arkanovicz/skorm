@@ -517,6 +517,7 @@ public class JdbcConnector implements Connector, Closeable
         connectionPool.clear();
     }
 
+    /** only reads: the statement is its {@link QueryResult}'s to release, another reader may have it since */
     private static class RowIterator implements Iterator<Object[]>
     {
         ResultSet resultSet;
@@ -580,7 +581,6 @@ public class JdbcConnector implements Connector, Closeable
                     else
                     {
                         over = true;
-                        statement.notifyOver();
                     }
                 }
                 return ret;
@@ -588,7 +588,6 @@ public class JdbcConnector implements Connector, Closeable
             catch (SQLException sqle)
             {
                 over = true;
-                statement.notifyOver();
                 throw new RuntimeException("could not fetch next row", sqle);
             }
         }
@@ -600,11 +599,7 @@ public class JdbcConnector implements Connector, Closeable
             {
                 if (over || !prefretch && !resultSet.next())
                 {
-                    if (!over)
-                    {
-                        over = true;
-                        statement.notifyOver();
-                    }
+                    over = true;
                     return null;
                 }
                 prefretch = false;

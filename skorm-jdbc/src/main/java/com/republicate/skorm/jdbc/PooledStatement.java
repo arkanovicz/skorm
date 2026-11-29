@@ -55,9 +55,9 @@ public class PooledStatement implements Closeable // TODO implements RowValues
     private boolean valid = true;
 
     /**
-     * is this object in use?
+     * is this object in use? Set under the pool's lock, cleared by its holder alone, on any thread.
      */
-    private boolean inUse = false;
+    private volatile boolean inUse = false;
 
     /**
      * database connection.

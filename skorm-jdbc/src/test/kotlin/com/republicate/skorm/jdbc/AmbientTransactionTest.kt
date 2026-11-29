@@ -67,11 +67,7 @@ class AmbientTransactionTest {
         private val f1 by lazy { Fixture("test1", "jdbc:h2:mem:ambient_tx1;DB_CLOSE_DELAY=-1") }
         private val f2 by lazy { Fixture("test2", "jdbc:h2:mem:ambient_tx2;DB_CLOSE_DELAY=-1") }
 
-        private fun scalarLong(result: QueryResult): Long {
-            val value = (result.values.next()[0] as Number).toLong()
-            while (result.values.hasNext()) result.values.next() // release the statement
-            return value
-        }
+        private fun scalarLong(result: QueryResult): Long = result.use { (it.values.next()[0] as Number).toLong() }
     }
 
     @BeforeTest

@@ -13,11 +13,7 @@ import kotlin.test.assertEquals
  */
 class PostgreSQLTransactionSchemaTest {
 
-    private fun count(result: QueryResult): Long {
-        val value = (result.values.next()[0] as Number).toLong()
-        while (result.values.hasNext()) result.values.next()
-        return value
-    }
+    private fun count(result: QueryResult): Long = result.use { (it.values.next()[0] as Number).toLong() }
 
     @Test
     fun statementsOfAnotherSchemaRunInTheirOwn() {
