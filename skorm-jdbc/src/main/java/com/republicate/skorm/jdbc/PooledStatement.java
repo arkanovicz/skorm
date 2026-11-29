@@ -149,10 +149,10 @@ public class PooledStatement implements Closeable // TODO implements RowValues
 
     public synchronized ResultSet executeQuery(Object... paramValues) throws SQLException
     {
+        getConnection().enterBusyState();
         try
         {
             setParamValues(paramValues);
-            getConnection().enterBusyState();
             return resultSet = preparedStatement.executeQuery();
         }
         finally
@@ -163,11 +163,11 @@ public class PooledStatement implements Closeable // TODO implements RowValues
 
     public synchronized long executeUpdate(Object... paramValues) throws SQLException
     {
+        getConnection().enterBusyState();
         try
         {
             long count = 0;
             setParamValues(paramValues);
-            getConnection().enterBusyState();
             if (!preparedStatement.execute())
             {
                 count = preparedStatement.getUpdateCount();
@@ -234,11 +234,11 @@ public class PooledStatement implements Closeable // TODO implements RowValues
      */
     public synchronized int update(List params) throws SQLException
     {
+        connection.enterBusyState();
         try
         {
             Object arrParams[] = new Object[params.size()];
             setParamValues((Object[])params.toArray(arrParams));
-            connection.enterBusyState();
 
             int rows = preparedStatement.executeUpdate();
 

@@ -9,6 +9,7 @@ All notable changes to Skorm are documented in this file.
 
 ### Fixed
 - Under concurrent reads of the same query, a request could fail with "could not fetch next row" (PostgreSQL: "This ResultSet is closed"). A reader at the end of its rows released the shared statement, then its `close()` released it again, under the next reader
+- A parameter that failed to bind inside a transaction freed its connection: another transaction could be given the same one, and so could later ones, until the connection was closed
 
 ## [0.34] - 2026-11-14
 
