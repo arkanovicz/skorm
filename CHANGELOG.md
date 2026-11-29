@@ -5,20 +5,22 @@ All notable changes to Skorm are documented in this file.
 ## [0.35] - unreleased
 
 ### Added
-- A `/** … */` comment before a ksql declaration becomes the KDoc of the generated function
+- ksql doc comments become KDoc
 
 ### Changed
-- The rows of a `Connector.query` are released by `QueryResult.close()` alone. Code calling a connector directly must close its results, even when it reads them to the end; an unclosed one keeps its statement. Generated accessors and the processor already do
-- kddl 0.36. In the creation script, a foreign key to a natural key is now `ON UPDATE CASCADE`; an existing database keeps its constraints as they are. Unsigned integers, new in kddl, are refused at generation
-- `fetch`, `update` and `delete` on a table without a primary key say so, instead of "attribute not found"
+- `QueryResult.close()` alone releases a result: close it even when read to the end
+- kddl 0.36: `ON UPDATE CASCADE` on foreign keys to natural keys
+- Unsigned integers are refused at generation
+- `fetch`, `update` and `delete` on a table without a primary key: clear error
 
 ### Fixed
-- Under concurrent reads of the same query, a request could fail with "could not fetch next row" (PostgreSQL: "This ResultSet is closed"). A reader at the end of its rows released the shared statement, then its `close()` released it again, under the next reader
-- A parameter that failed to bind inside a transaction freed its connection: another transaction could be given the same one, and so could later ones, until the connection was closed
-- A query that failed kept its statement for good, one more each time
-- With a driver that closes a statement when it fails (DuckDB), a failed mutation made every later one of the same text fail
-- A query on a missing schema left a connection open, one more each time
-- On JS and wasm, a value passed as such was never bound: `MutableBook.fetch(bookId)` or `book.lend(dudeId)` threw "parameter not found"
+- Concurrent reads of one query: "could not fetch next row"
+- A failed parameter binding freed the transaction's connection
+- Failed queries leaked their statement
+- Statements closed by their driver on failure were reused (DuckDB)
+- Connection leak on a missing schema
+- JS and wasm: "parameter not found" on single values
+- A read filter returning null was ignored
 
 ## [0.34] - 2026-11-14
 
