@@ -92,4 +92,7 @@ tasks.withType<Test>().configureEach {
     jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")
     // GoldenOutputTest rewrites its expected files under this variable: a run must not be skipped as up-to-date
     inputs.property("SKORM_UPDATE_GOLDEN", providers.environmentVariable("SKORM_UPDATE_GOLDEN").orElse(""))
+    // a skipped run is no result for the next one
+    inputs.property("SKORM_SKIP_PG_TESTS", providers.environmentVariable("SKORM_SKIP_PG_TESTS").orElse(""))
+    systemProperty("testcontainers.version", libs.versions.testcontainers.get())
 }

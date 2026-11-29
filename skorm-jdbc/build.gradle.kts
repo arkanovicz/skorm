@@ -33,5 +33,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // a skipped run is no result for the next one
+    inputs.property("SKORM_SKIP_PG_TESTS", providers.environmentVariable("SKORM_SKIP_PG_TESTS").orElse(""))
 }
 

@@ -60,7 +60,7 @@ class InheritanceTest {
                 runtimeOnly("org.postgresql:postgresql:42.7.4")
                 runtimeOnly("org.slf4j:slf4j-simple:2.0.16")
                 testImplementation(kotlin("test"))
-                testImplementation("org.testcontainers:postgresql:1.20.4")
+                testImplementation("org.testcontainers:postgresql:${System.getProperty("testcontainers.version")}")
             }
             tasks.test {
                 useJUnitPlatform()
