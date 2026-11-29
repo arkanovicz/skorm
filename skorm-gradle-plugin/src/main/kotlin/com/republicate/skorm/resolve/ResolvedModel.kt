@@ -158,6 +158,8 @@ class QueryAttribute(
     /** `Book.currentBorrower`, `bookshelf.booksCount` — printed in comments */
     val qualifiedName: String,
     val name: String,
+    /** the lines of the accessor's KDoc, from the `/** */` before the declaration; empty without one */
+    val doc: List<String>,
     /** `bookshelf` */
     val schema: String,
     /** `ExampleDatabase.BookshelfSchema.Book`, or the schema class when the receiver is the schema */

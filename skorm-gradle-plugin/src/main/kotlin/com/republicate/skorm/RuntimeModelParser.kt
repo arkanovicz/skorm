@@ -26,10 +26,10 @@ fun parseRuntimeModel(ksql: CharStream, source: String = "ksql"): RMDatabase {
     val tokenStream = CommonTokenStream(lexer)
     val parser = ksqlParser(tokenStream).apply { removeErrorListeners(); addErrorListener(strict) }
     val root = parser.database()
-    return digestAST(root)
+    return digestAST(root, tokenStream)
 }
 
-private fun digestAST(databaseContext: ksqlParser.DatabaseContext): RMDatabase {
+private fun digestAST(databaseContext: ksqlParser.DatabaseContext, tokens: CommonTokenStream): RMDatabase {
     val database = RMDatabase(databaseContext.name?.text ?: nullerr())
     for (schemaContext in databaseContext.schema()) {
         val schema = RMSchema(schemaContext.name?.text ?: nullerr())
@@ -39,6 +39,7 @@ private fun digestAST(databaseContext: ksqlParser.DatabaseContext): RMDatabase {
             val item = RMItem(name)
             schema.items.add(item)
             item.receiver = itemContext.receiver?.text
+            item.doc = tokens.getHiddenTokensToLeft(itemContext.start!!.tokenIndex)?.lastOrNull()?.text
             item.arguments = itemContext.arguments()?.argument()?.map {
                 Pair(it.name!!.text!!, (it.simple_type()?.text ?: it.enumType?.text)?.let { t -> t + (if (it.multiple != null) "*" else "") + (if (it.optional != null) "?" else "") } ?: "Any?")
             }?.toSet() ?: setOf()

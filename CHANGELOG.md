@@ -4,6 +4,9 @@ All notable changes to Skorm are documented in this file.
 
 ## [0.35] - unreleased
 
+### Added
+- A `/** … */` comment before a ksql declaration becomes the KDoc of the generated function
+
 ### Changed
 - The rows of a `Connector.query` are released by `QueryResult.close()` alone. Code calling a connector directly must close its results, even when it reads them to the end; an unclosed one keeps its statement. Generated accessors and the processor already do
 - `fetch`, `update` and `delete` on a table without a primary key say so, instead of "attribute not found"

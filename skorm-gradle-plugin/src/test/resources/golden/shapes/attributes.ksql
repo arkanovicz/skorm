@@ -2,6 +2,7 @@
 database shapes {
   schema main {
 
+    /** How many persons, as in `persons/*`. */
     attr personCount: Int =
       SELECT count(*) FROM person;
 
@@ -11,6 +12,7 @@ database shapes {
     attr summary: Json.Object =
       SELECT count(*) AS persons FROM person;
 
+    /***/ /**/ /* not a doc comment */
     attr everybody: Person* =
       SELECT * FROM person;
 
@@ -18,6 +20,11 @@ database shapes {
       SELECT * FROM address WHERE owner = {person_id} LIMIT 1;
 
     // several statements: a transaction
+    /**
+     * Forgets this person.
+     *
+     * Their addresses too: $name, #if.
+     */
     mut Person.forget = {
       DELETE FROM address WHERE owner = {person_id};
       DELETE FROM person WHERE person_id = {person_id};

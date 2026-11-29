@@ -8,6 +8,7 @@ database example {
     attr booksAmong(ids: Int*): Book* =
       SELECT * FROM book WHERE book_id = ANY({ids}) ORDER BY book_id;
 
+    /** Who has the book, if anybody: the borrowing not yet returned. */
     attr Book.currentBorrower: (Dude, borrowing_date: LocalDate)? =
       SELECT dude.*, borrowing_date FROM bookshelf.borrowing
         JOIN dude USING (dude_id)

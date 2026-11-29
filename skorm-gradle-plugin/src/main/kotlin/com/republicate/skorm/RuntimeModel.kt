@@ -27,6 +27,8 @@ class RMItem(val name: String) {
     var multiple: Boolean = false
     // whether the item is a transaction
     var transaction: Boolean = false
+    // the `/** */` comment written before the item
+    var doc: String? = null
     // the sql for this item
     var sql: String? = null
 

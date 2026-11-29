@@ -434,6 +434,7 @@ mut [Entity.]name[(params)] = { SQL; SQL; ... }
 - `mut` - defines a mutation attribute (INSERT/UPDATE/DELETE)
 - Schema-level: `attr name` - member function of the schema class
 - Entity-level: `attr Entity.name` - member function of the row interface (a `mut`: of the mutable one)
+- A `/** … */` comment before a declaration becomes the KDoc of the generated function
 
 #### Return Types
 

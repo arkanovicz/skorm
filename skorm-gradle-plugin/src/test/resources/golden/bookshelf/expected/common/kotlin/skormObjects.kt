@@ -149,6 +149,7 @@ open class ExampleDatabase(processor: Processor): Database("example", processor)
             // left to right n-n join
             suspend fun tags(): Flow<ExampleDatabase.BookshelfSchema.Tag> = query("tags")
             // attribute Book.currentBorrower
+            /** Who has the book, if anybody: the borrowing not yet returned. */
             suspend fun `currentBorrower`() = retrieve<CurrentBorrower?>("currentBorrower") as CurrentBorrower?
             // attribute Book.lastBorrowing
             suspend fun `lastBorrowing`() = retrieve<LastBorrowing?>("lastBorrowing") as LastBorrowing?

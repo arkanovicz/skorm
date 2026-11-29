@@ -309,6 +309,18 @@ class Resolver(private val kotlin: KotlinTool = KotlinTool()) {
         }
     }
 
+    /** a ksql doc comment as KDoc lines, whatever its layout; Kotlin's comments nest, so its text must not open one */
+    private fun kdoc(comment: String?): List<String> {
+        val lines = (comment ?: return emptyList()).removePrefix("/**").removeSuffix("*/").lines()
+            .map { it.trim().removePrefix("*").trim().replace("/*", "&#47;*") }
+            .dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }
+        return when (lines.size) {
+            0 -> emptyList()
+            1 -> listOf("/** ${lines[0]} */")
+            else -> listOf("/**") + lines.map { " * $it".trimEnd() } + " */"
+        }
+    }
+
     private fun label(item: RMItem) = "${item.receiver?.let { "$it." } ?: ""}${item.name}"
 
     /** the table a ksql entity type names, through the model: `main.Person`, `main.person`, `Main.Person` are one table */
@@ -396,6 +408,7 @@ class Resolver(private val kotlin: KotlinTool = KotlinTool()) {
         return QueryAttribute(
             qualifiedName = "${item.receiver ?: schemaName}.${item.name}",
             name = item.name,
+            doc = kdoc(item.doc),
             schema = kotlin.camel(schemaName),
             receiverClass = receiver?.let { names.entityClass(it) } ?: schemaClass,
             registrationPath = receiver?.let { ".entity(\"${kotlin.camel(it.sqlName)}\").instanceAttributes" } ?: "",

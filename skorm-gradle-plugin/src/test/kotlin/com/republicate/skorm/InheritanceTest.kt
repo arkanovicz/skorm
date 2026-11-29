@@ -123,6 +123,7 @@ class InheritanceTest {
                   SELECT max(seen) FROM person;
                 attr seenSince(since: Instant): Int =
                   SELECT count(*) FROM person WHERE seen >= {since};
+                /** Persons, all of them without an id: `persons/*`. */
                 attr seenBy(person_id: Int?): Int =
                   SELECT count(*) FROM person WHERE {person_id}::int IS NULL OR person_id = {person_id};
                 attr named(names: String*): Int =

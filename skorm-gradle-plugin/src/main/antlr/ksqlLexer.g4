@@ -44,6 +44,8 @@ SC: ';' ;
 // whitespaces and comments
 WS: [ \t\n\r]+ -> skip ;
 LINE_COMMENT : '//' .*? '\n' -> skip ;
+// kept aside for the item it precedes; neither /**/ nor a banner of stars
+DOC_COMMENT: '/**' ~[*/] .*? '*/' -> channel(HIDDEN) ;
 BLOCK_COMMENT:'/*' .*? '*/' -> skip ;
 
 mode BLOCK_OR_QUERY ;

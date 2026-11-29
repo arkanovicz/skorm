@@ -465,6 +465,7 @@ open class ShapesDatabase(processor: Processor): Database("shapes", processor) {
         open class StudentCourseImpl(entity: Entity = StudentCourse): InstanceImpl(entity), StudentCourse {
         }
         // attribute main.personCount
+        /** How many persons, as in `persons&#47;*`. */
         suspend fun `personCount`() = eval<Int>("personCount")
         @JvmName("personCount")
         fun personCountBlocking() = blocking { `personCount`() }

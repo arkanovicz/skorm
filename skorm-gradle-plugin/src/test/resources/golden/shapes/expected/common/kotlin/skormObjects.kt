@@ -468,6 +468,7 @@ open class ShapesDatabase(processor: Processor): Database("shapes", processor) {
         open class StudentCourseImpl(entity: Entity = StudentCourse): InstanceImpl(entity), StudentCourse {
         }
         // attribute main.personCount
+        /** How many persons, as in `persons&#47;*`. */
         suspend fun `personCount`() = eval<Int>("personCount")
         @JvmName("personCount")
         fun personCountBlocking() = blocking { `personCount`() }
@@ -656,6 +657,11 @@ class MutableShapesDatabase(processor: Processor): ShapesDatabase(processor), Mu
             // attribute Person.mainAddress
             override suspend fun `mainAddress`() = retrieve<MutableShapesDatabase.MutableMainSchema.MutableAddress?>("mainAddress")
             // attribute Person.forget
+            /**
+             * Forgets this person.
+             *
+             * Their addresses too: $name, #if.
+             */
             suspend fun `forget`() = perform("forget")
         }
         open class MutablePersonImpl(entity: Entity = MutablePerson): MutableInstanceImpl(entity), MutablePerson {
