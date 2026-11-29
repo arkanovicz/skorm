@@ -155,7 +155,15 @@ public class ConnectionPool
         Connection newconn = createConnection();
         if (!schema.isEmpty())
         {
-            newconn.enterSchema(schema);
+            try
+            {
+                newconn.enterSchema(schema);
+            }
+            catch (SQLException sqle)
+            {
+                newconn.close();
+                throw sqle;
+            }
         }
         newconn.enterBusyState();
         connections.add(newconn);

@@ -139,4 +139,19 @@ class StatementReleaseTest {
             assertEquals(1, connector.mutate(null, "INSERT INTO K VALUES (?)", 2))
         }
     }
+
+    @Test
+    fun aConnectionWhoseSchemaIsMissingIsClosed() {
+        val opened = mutableListOf<java.sql.Connection>()
+        val inner = BasicDataSource("jdbc:h2:mem:missing;DB_CLOSE_DELAY=-1")
+        val source = object : DataSource by inner {
+            override fun getConnection(): java.sql.Connection = inner.connection.also { opened.add(it) }
+        }
+        JdbcConnector(source).use { connector ->
+            connector.initialize()
+            repeat(3) { assertFails { connector.query("missing", "SELECT 1") } }
+            assertEquals(3, opened.size)
+            assertTrue(opened.all { it.isClosed }, "${opened.count { !it.isClosed }} connections left open")
+        }
+    }
 }

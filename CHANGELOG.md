@@ -12,6 +12,7 @@ All notable changes to Skorm are documented in this file.
 - A parameter that failed to bind inside a transaction freed its connection: another transaction could be given the same one, and so could later ones, until the connection was closed
 - A query that failed kept its statement for good, one more each time
 - With a driver that closes a statement when it fails (DuckDB), a failed mutation made every later one of the same text fail
+- A query on a missing schema left a connection open, one more each time
 
 ## [0.34] - 2026-11-14
 
