@@ -138,7 +138,15 @@ public class PooledStatement implements Closeable // TODO implements RowValues
      */
     public boolean isValid()
     {
-        return preparedStatement != null && valid;
+        try
+        {
+            // some drivers (DuckDB's) close a statement when its execution fails
+            return preparedStatement != null && valid && !preparedStatement.isClosed();
+        }
+        catch (SQLException sqle)
+        {
+            return false;
+        }
     }
 
     /** rows the driver fetches at a time, where it honours it (PostgreSQL: forward-only, autocommit off) */

@@ -1,6 +1,10 @@
 package com.republicate.skorm.jdbc
 
 import com.republicate.skorm.Connector
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
+import java.sql.PreparedStatement
+import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -103,5 +107,36 @@ class StatementReleaseTest {
         assertEquals(session, streamSession(), "after a failed query")
         assertFails { connector.stream(null, "SELECT CAST(? AS INT)", bomb) }
         assertEquals(session, streamSession(), "after a parameter that throws")
+    }
+
+    /** Like DuckDB's driver: a failed execution closes the statement. */
+    private class ClosingDataSource(private val inner: DataSource) : DataSource by inner {
+        override fun getConnection(): java.sql.Connection = proxy(inner.connection, java.sql.Connection::class.java) { it, _ ->
+            if (it is PreparedStatement) proxy(it, PreparedStatement::class.java) { result, failed -> result.also { _ -> if (failed) it.close() } } else it
+        }
+
+        private fun <T> proxy(target: T, type: Class<T>, after: (Any?, Boolean) -> Any?): T =
+            type.cast(Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, args ->
+                val result = try {
+                    method.invoke(target, *(args ?: emptyArray()))
+                } catch (e: InvocationTargetException) {
+                    after(null, true)
+                    throw e.targetException
+                }
+                after(result, false)
+            })
+    }
+
+    @Test
+    fun aStatementTheDriverClosedIsNotUsedAgain() {
+        JdbcConnector(ClosingDataSource(BasicDataSource("jdbc:h2:mem:closing;DB_CLOSE_DELAY=-1"))).use { connector ->
+            connector.initialize()
+            assertFails { connector.query(null, "SELECT 1 / CAST(? AS INT)", 0) }
+            connector.query(null, "SELECT 1 / CAST(? AS INT)", 1).use { assertTrue(it.values.hasNext()) }
+            connector.mutate(null, "CREATE TABLE K (ID INT PRIMARY KEY)")
+            connector.mutate(null, "INSERT INTO K VALUES (?)", 1)
+            assertFails { connector.mutate(null, "INSERT INTO K VALUES (?)", 1) }
+            assertEquals(1, connector.mutate(null, "INSERT INTO K VALUES (?)", 2))
+        }
     }
 }
