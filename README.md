@@ -86,17 +86,24 @@ skorm {
     model.set(file("src/commonMain/model/todo.kddl"))
     attributes.set(file("src/commonMain/model/todo.ksql"))    // optional
     destPackage.set("com.example.todo")
-    dialect.set("postgresql")                                 // or "hypersql"
+    dialect.set("hypersql")                                   // H2 and HSQLDB; or "postgresql"
     // readOnly.set(true)                                     // only the read-only half, for a build that never writes
 }
 
-dependencies {
-    // For JVM backend
-    implementation("com.republicate.skorm:skorm-core")
-    implementation("com.republicate.skorm:skorm-jdbc")
-
-    // Or for JS/WASM client
-    implementation("com.republicate.skorm:skorm-api-client")
+kotlin {
+    jvm()
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.republicate.skorm:skorm-common:0.35")
+        }
+        // the JVM backend
+        jvmMain.dependencies {
+            implementation("com.republicate.skorm:skorm-core:0.35")
+            implementation("com.republicate.skorm:skorm-jdbc:0.35")
+            runtimeOnly("com.h2database:h2:2.5.252")
+        }
+        // a JS or wasm client takes com.republicate.skorm:skorm-api-client:0.35
+    }
 }
 ```
 
