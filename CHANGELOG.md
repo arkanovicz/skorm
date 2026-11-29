@@ -13,6 +13,7 @@ All notable changes to Skorm are documented in this file.
 - A query that failed kept its statement for good, one more each time
 - With a driver that closes a statement when it fails (DuckDB), a failed mutation made every later one of the same text fail
 - A query on a missing schema left a connection open, one more each time
+- On JS and wasm, a value passed as such was never bound: `MutableBook.fetch(bookId)` or `book.lend(dudeId)` threw "parameter not found"
 
 ## [0.34] - 2026-11-14
 

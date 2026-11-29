@@ -42,10 +42,10 @@ actual class BitSet actual constructor(size: Int) {
     }
 }
 
-actual fun Any.hasGenericGetter(): Boolean {
-    // everything in JS has a generic getter...
-    return true
-}
+// a Kotlin object's get(String) has no name to look up here; a JS property is not one: a string has a length
+actual fun Any.hasGenericGetter(): Boolean = false
+
+actual fun Any.callGenericGetter(key: String): Any? = null
 
 //actual open class SQLException actual constructor(message: String?, cause: Throwable?): Exception(message, cause) {
 //    actual constructor(): this(null, null)
