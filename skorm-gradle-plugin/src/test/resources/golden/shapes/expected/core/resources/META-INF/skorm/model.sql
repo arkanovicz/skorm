@@ -141,7 +141,7 @@ ALTER TABLE friendship ADD CONSTRAINT b FOREIGN KEY (b_id) REFERENCES person (pe
 ALTER TABLE gift ADD CONSTRAINT a_id_b FOREIGN KEY (a_id,b_id) REFERENCES friendship (a_id,b_id);
 ALTER TABLE address ADD CONSTRAINT owner FOREIGN KEY (owner) REFERENCES person (person_id);
 ALTER TABLE address ADD CONSTRAINT backup FOREIGN KEY (backup) REFERENCES person (person_id);
-ALTER TABLE address ADD CONSTRAINT code FOREIGN KEY (code) REFERENCES country (code);
+ALTER TABLE address ADD CONSTRAINT code FOREIGN KEY (code) REFERENCES country (code) ON UPDATE CASCADE;
 ALTER TABLE lesson ADD CONSTRAINT course FOREIGN KEY (course_id) REFERENCES course (id);
 ALTER TABLE person_address ADD CONSTRAINT person FOREIGN KEY (person_id) REFERENCES person (person_id) ON DELETE CASCADE;
 ALTER TABLE person_address ADD CONSTRAINT address FOREIGN KEY (address_id) REFERENCES address (address_id) ON DELETE CASCADE;

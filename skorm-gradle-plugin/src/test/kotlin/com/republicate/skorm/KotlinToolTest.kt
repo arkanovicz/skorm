@@ -342,6 +342,17 @@ class KotlinToolTest {
     }
 
     @Test
+    fun `type refuses unsigned integers`() {
+        val model = com.republicate.kddl.parse(org.antlr.v4.kotlinruntime.CharStreams.fromString(
+            "database d { schema s { table t {\n *id serial\n a ubyte\n b ushort\n c unsigned integer\n d ulong?\n } } }"))
+        val fields = model.schemas["s"]!!.tables["t"]!!.fields
+        for (name in listOf("a", "b", "c", "d")) {
+            val e = assertThrows<com.republicate.kddl.SemanticException>(name) { tool.type(fields[name]!!) }
+            assertTrue(e.message!!.startsWith("unsupported type: unsigned "), e.message)
+        }
+    }
+
+    @Test
     fun `type refuses timetz`() {
         val table = ASTTable(ASTSchema(ASTDatabase("test_db"), "test_schema"), "test_table")
         val e = assertThrows<com.republicate.kddl.SemanticException> { tool.type(ASTField(table, "at", "timetz", false, true, false)) }

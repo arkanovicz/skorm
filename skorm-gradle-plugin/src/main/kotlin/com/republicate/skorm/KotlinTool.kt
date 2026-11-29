@@ -39,7 +39,13 @@ class KotlinTool {
     fun type(field: ASTField): String = when (val t = field.type) {
         is FieldType.NamedEnum -> pascal(t.enum.sqlName)
         is FieldType.InlineEnum -> field.alias ?: pascal(field.sqlName)
-        is FieldType.Primitive -> kotlinType(t.base)
+        is FieldType.Primitive -> kotlinType(t)
+    }
+
+    private fun kotlinType(type: FieldType.Primitive): String {
+        // stored in the next wider type: the property of the declared width would overflow
+        if (type.unsigned) throw SemanticException("unsupported type: $type (no unsigned properties yet; use a wider signed type)")
+        return kotlinType(type.base)
     }
 
     private fun kotlinType(base: String): String = when (base.lowercase(Locale.ROOT)) {
@@ -68,7 +74,7 @@ class KotlinTool {
     /** Velocity helper: getter method name for a field, based on its Kotlin type. */
     fun getter(field: ASTField): String = when (val t = field.type) {
         is FieldType.NamedEnum, is FieldType.InlineEnum -> "getString"
-        is FieldType.Primitive -> if (t.base.equals("blob", ignoreCase = true)) "getBytes" else "get${kotlinType(t.base)}"
+        is FieldType.Primitive -> if (t.base.equals("blob", ignoreCase = true)) "getBytes" else "get${kotlinType(t)}"
     }
 
     /** Enum class declarations to emit for a schema:
