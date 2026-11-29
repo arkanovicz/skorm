@@ -314,8 +314,8 @@ open class CoreProcessor @JvmOverloads constructor(
 
     override fun upstreamMapping(name: String) = writeMapper(name)
 
-    override fun downstreamFilter(type: String, value: Any?) =
-        readFilters[type]?.let { filter -> filter(value) } ?: value
+    override fun downstreamFilter(type: String, value: Any?): Any? =
+        (readFilters[type] ?: identityFilter)(value)
 
     // the row's discriminator, when the rows carry one
     private fun kindOf(names: Array<String>, values: Array<Any?>): String? =
