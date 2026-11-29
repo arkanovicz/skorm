@@ -2,6 +2,7 @@ package com.republicate.skorm.jdbc
 
 import com.republicate.skorm.Connector
 import kotlin.test.AfterTest
+import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -66,4 +67,41 @@ class StatementReleaseTest {
     @Test
     fun aMutationParameterThatDoesNotBindLeavesTheTransactionItsConnection() =
         aTransactionKeepsItsConnection { it.mutate("", "SET @X = CAST(? AS INT)", 1, 2) }
+
+    private fun usage(): IntArray = JdbcConnector::class.java.getDeclaredField("statementPool")
+        .apply { isAccessible = true }.get(connector).let { (it as StatementPool).usageStats }
+
+    private val bomb = object : AbstractList<Int>() {
+        override val size = 1
+        override fun get(index: Int): Int = throw IllegalStateException("not a value")
+    }
+
+    @Test
+    fun aFailedQueryGivesItsStatementBack() {
+        repeat(3) { assertFails { connector.query(null, "SELECT 1 / CAST(? AS INT)", 0) } }
+        assertEquals(listOf(0, 1), usage().toList(), "statements in use, prepared")
+    }
+
+    @Test
+    fun aParameterTheDriverRefusesGivesTheStatementBack() {
+        repeat(3) { assertFails { connector.query(null, "SELECT CAST(? AS INT)", 1, 2) } }
+        assertEquals(listOf(0, 1), usage().toList(), "statements in use, prepared")
+    }
+
+    @Test
+    fun aParameterThatThrowsGivesTheStatementBack() {
+        repeat(3) { assertFails { connector.query(null, "SELECT CAST(? AS INT)", bomb) } }
+        assertEquals(listOf(0, 1), usage().toList(), "statements in use, prepared")
+    }
+
+    private fun streamSession(): Any? = connector.stream(null, "SELECT SESSION_ID()").use { it.values.next()[0] }
+
+    @Test
+    fun aFailedStreamGivesItsConnectionBack() {
+        val session = streamSession()
+        assertFails { connector.stream(null, "SELECT 1 / CAST(? AS INT)", 0).use { it.values.hasNext() } }
+        assertEquals(session, streamSession(), "after a failed query")
+        assertFails { connector.stream(null, "SELECT CAST(? AS INT)", bomb) }
+        assertEquals(session, streamSession(), "after a parameter that throws")
+    }
 }

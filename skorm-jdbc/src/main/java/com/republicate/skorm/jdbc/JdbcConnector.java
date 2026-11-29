@@ -127,13 +127,14 @@ public class JdbcConnector implements Connector, Closeable
         private QueryResult read(@Nullable String schema, @NotNull String query, boolean streamed, @Nullable Object[] params) throws SkormException
         {
             PooledStatement stmt = null;
+            QueryResult result = null;
             try
             {
                 enter(schema);
                 stmt = statementPool.prepareQuery(schema, query, txConnection);
                 if (streamed) stmt.setFetchSize(fetchSize);
                 PooledStatement opened = stmt;
-                return buildQueryResult(stmt.executeQuery(params), stmt, () -> {
+                return result = buildQueryResult(stmt.executeQuery(params), stmt, () -> {
                     opened.notifyOver();
                     opened.close();
                     return kotlin.Unit.INSTANCE;
@@ -141,8 +142,11 @@ public class JdbcConnector implements Connector, Closeable
             }
             catch (SQLException sqle)
             {
-                if (stmt != null) stmt.close();
                 throw new SkormException("error running query " + shorten(query), sqle);
+            }
+            finally
+            {
+                if (result == null && stmt != null) stmt.close();
             }
         }
 
@@ -382,18 +386,25 @@ public class JdbcConnector implements Connector, Closeable
     @Override
     public QueryResult query(@Nullable String schema, @NotNull String query, @Nullable Object... params) throws SkormException
     {
+        PooledStatement stmt = null;
+        QueryResult result = null;
         try
         {
             if (schema == null) {
                 schema = config.getString("defaultSchema");
             }
-            PooledStatement stmt = statementPool.prepareQuery(schema, query);
+            stmt = statementPool.prepareQuery(schema, query);
             ResultSet rs = stmt.executeQuery(params);
-            return buildQueryResult(rs, stmt);
+            return result = buildQueryResult(rs, stmt);
         }
         catch (SQLException sqle)
         {
             throw new SkormException("error running query " + shorten(query), sqle);
+        }
+        finally
+        {
+            // no result to close: back to the pool here
+            if (result == null && stmt != null) stmt.notifyOver();
         }
     }
 
@@ -419,13 +430,14 @@ public class JdbcConnector implements Connector, Closeable
             throw new SkormException("error running query " + shorten(query), sqle);
         }
         PooledStatement stmt = null;
+        QueryResult result = null;
         try
         {
             stmt = statementPool.prepareQuery(schema, query, connection);
             stmt.setFetchSize(fetchSize);
             ResultSet rs = stmt.executeQuery(params);
             PooledStatement opened = stmt;
-            return buildQueryResult(rs, stmt, () -> {
+            return result = buildQueryResult(rs, stmt, () -> {
                 opened.notifyOver();
                 opened.close();
                 try
@@ -445,14 +457,20 @@ public class JdbcConnector implements Connector, Closeable
         }
         catch (SQLException sqle)
         {
-            if (stmt != null) stmt.close();
-            try
-            {
-                connection.rollback();
-            }
-            catch (SQLException ignored) {}
-            connection.leaveBusyState();
             throw new SkormException("error running query " + shorten(query), sqle);
+        }
+        finally
+        {
+            if (result == null)
+            {
+                if (stmt != null) stmt.close();
+                try
+                {
+                    connection.rollback();
+                }
+                catch (SQLException ignored) {}
+                connection.leaveBusyState();
+            }
         }
     }
 
