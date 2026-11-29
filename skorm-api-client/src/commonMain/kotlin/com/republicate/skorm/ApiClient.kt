@@ -182,9 +182,8 @@ class ApiClient(val baseUrl: String) : Processor {
         return response.body()
     }
 
-    override suspend fun begin(schema: String): Transaction {
-        TODO("Not yet implemented")
-    }
+    override suspend fun begin(schema: String): Transaction =
+        throw SkormException("no transactions over REST: declare the statements as one multi-statement mutation")
 
     override fun close() {
         client.close()
