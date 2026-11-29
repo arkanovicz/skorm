@@ -162,7 +162,14 @@ open class Entity protected constructor(val name: String, val schema: Schema, va
     /** A hierarchy root overrides this to build the subclass [kind] names; rows of other entities carry no kind. */
     override fun new(kind: String?): Instance = new()
 
-    open suspend fun fetch(vararg key: Any): Instance? = instanceAttributes.retrieve(fetchAttribute, *key)
+    private fun needsKey(operation: String) {
+        if (primaryKey.isEmpty()) throw SkormException("${schema.name}.$name has no primary key: cannot $operation a row")
+    }
+
+    open suspend fun fetch(vararg key: Any): Instance? {
+        needsKey("fetch")
+        return instanceAttributes.retrieve(fetchAttribute, *key)
+    }
     open suspend fun browse() = instanceAttributes.query<Instance>(browseAttribute)
 
     // Other operations are not visible directly, they are proxied from MutableInstance
@@ -175,8 +182,14 @@ open class Entity protected constructor(val name: String, val schema: Schema, va
             instanceAttributes.mutate(insertAttribute, instance)
         }
     }
-    internal suspend fun update(instance: Instance) = instanceAttributes.mutate(updateAttribute, instance)
-    internal suspend fun delete(instance: Instance) = instanceAttributes.mutate(deleteAttribute, instance)
+    internal suspend fun update(instance: Instance): Long {
+        needsKey("update")
+        return instanceAttributes.mutate(updateAttribute, instance)
+    }
+    internal suspend fun delete(instance: Instance): Long {
+        needsKey("delete")
+        return instanceAttributes.mutate(deleteAttribute, instance)
+    }
     /*internal*/ suspend inline fun <reified T: Any?> eval(attrName: String, vararg params: Any?) = instanceAttributes.eval<T>(attrName, *params)
     /*internal*/ suspend inline fun <reified T: Row?> retrieve(attrName: String, vararg params: Any?) = instanceAttributes.retrieve<T>(attrName, *params)
     /*internal*/ suspend inline fun <reified T: Row> query(attrName: String, vararg params: Any?) = instanceAttributes.query<T>(attrName, *params)
