@@ -33,7 +33,7 @@ The runtime has two halves: `Database`, `Schema`, `Entity`, `Instance` read; the
 *Three* main customization points (see [Configuration](#configuration)):
 
 + identifiers mapping (snake to camel, prefix/suffix removal, lowercase ...)
-+ fields filtering (hide secret field, mark field as read-only, ...)
++ fields filtering (planned)
 + values filtering (transform timestamps, etc.)
 
 *Two* model definition formats: kddl for <abbr title="Data Definition Language">DDL</abbr> (schema structure), ksql for <abbr title="Data Manipulation Language">DML</abbr> (custom queries and mutations). And *two* concrete database connectors, one for <abbr title="Java DataBase Connectivity">JDBC</abbr> and one for a service <abbr title="Application Programmable Interface">API</abbr>. More to come, hopefully.
