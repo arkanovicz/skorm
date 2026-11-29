@@ -14,7 +14,7 @@ plugins {
 allprojects {
 
     group = "com.republicate.skorm"
-    version = "0.34"
+    version = "0.35"
 }
 
 subprojects {
