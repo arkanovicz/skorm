@@ -28,8 +28,11 @@ The model:
 + **Database** - Root container for your data model
 + **Schema** - Logical grouping of entities
 + **Entity** - Corresponds to a table or view (defined in [kddl syntax](#kddl-syntax))
-+ **Instance** - A single row in a table, read-only; a `MutableInstance` adds the writes (see [Two halves](#two-halves-read-only-and-mutable))
++ **Instance** - A single row in a table
 + **Attribute** - A custom query or mutation (defined in [ksql syntax](#ksql-syntax))
+
+Databases, schemas, entities and instances only read. Their `Mutable` twins add the writes
+(see [Two halves](#two-halves-read-only-and-mutable)).
 
 Attribute variants:
 
@@ -50,12 +53,6 @@ Processors, which run the attributes:
 
 + `CoreProcessor` - runs the SQL, through a connector (`JdbcConnector`)
 + `ApiClient` - calls the REST API of a server
-
-Hooks (see [Configuration](#configuration)):
-
-+ [identifiers mapping](#identifiers-mapping) (snake to camel, lowercase, ...)
-+ [values filtering](#values-filtering) (trim, parse json, ...)
-+ fields filtering (planned)
 
 ## Quick Start
 
@@ -175,9 +172,6 @@ ExampleDatabase                          MutableExampleDatabase : ExampleDatabas
 
 A row type is an interface, so a table hierarchy (`MutableVip : Vip, MutablePerson`) and mutability
 inherit side by side; the `Impl` class behind it is the storage, and carries the blocking twins.
-Databases, schemas and entities follow the same split as rows: the mutable ones are where `perform`
-and the writes live, and a read-only row has no `put` at all.
-
 The companion object is the entity: `Book.browse()`, `Book.fetch(id)` read through the read-only
 database, `MutableBook.browse()`, `MutableBook.new()` through the mutable one. A row has no
 constructor: `MutableBook.new()` builds one to insert. A key is never set: a generated one comes
@@ -284,6 +278,12 @@ The verbs that run an attribute:
 + `retrieve(name, params...)` - returns a single row (plus `Entity.fetch(params...)` to get an instance by ID)
 + `query(name, params...)` - returns a rowset
 + `perform(name, params...)` - for mutations, on the mutable objects only; a `mut` declared as a block of statements (`= { …; …; }`) runs them in one transaction
+
+Hooks:
+
++ [identifiers mapping](#identifiers-mapping) (snake to camel, lowercase, ...)
++ [values filtering](#values-filtering) (trim, parse json, ...)
++ fields filtering (planned)
 
 #### Identifiers Mapping
 
