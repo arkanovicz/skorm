@@ -23,41 +23,39 @@ transactions. A read-only half of the model, enforced by the types, goes to the 
 
 ## Concepts
 
-*Five* main concepts:
+The model:
 
 + **Database** - Root container for your data model
-+ **Schema** - Logical grouping of entities (see [Configuration](#configuration))
++ **Schema** - Logical grouping of entities
 + **Entity** - Corresponds to a table or view (defined in [kddl syntax](#kddl-syntax))
-+ **Instance** - A single row in a table, read-only; a `MutableInstance` adds the writes
-+ **Attribute** - Custom queries and mutations (see [ksql syntax](#ksql-syntax)), with five variants:
++ **Instance** - A single row in a table, read-only; a `MutableInstance` adds the writes (see [Two halves](#two-halves-read-only-and-mutable))
++ **Attribute** - A custom query or mutation (defined in [ksql syntax](#ksql-syntax))
 
-     + ScalarAttribute, returning Any?
-     + RowAttribute (and NullableRowAttribute), returning a row: an Instance, or a plain kson object
-     + RowSetAttribute, returning a Flow of rows
-     + ScalarSetAttribute, returning a Flow of a column's values
-     + MutationAttribute, returning Long (either the number of modified rows, or the generated serial value)
-     + TransactionAttribute, work in progress (a `mut` block of statements is a MutationAttribute, run in one transaction)
+Attribute variants:
 
-*Four* main methods in the lifecycle of database objects instances (along with transaction handling):
++ `ScalarAttribute` - returns a value
++ `ScalarSetAttribute` - returns a Flow of a column's values
++ `RowAttribute`, `NullableRowAttribute` - return a row: an Instance, or a plain kson object
++ `RowSetAttribute` - returns a Flow of rows
++ `MutationAttribute` - returns a Long: the number of modified rows, or the generated serial value
+
+Life of an instance:
 
 + `MutableInstance.insert()`
 + `Entity.fetch(primaryKey)`
 + `MutableInstance.update()`
 + `MutableInstance.delete()`
 
-The runtime has two halves: `Database`, `Schema`, `Entity`, `Instance` read; the objects of a mutable database also implement `MutableDatabase`, `MutableSchema`, `MutableEntity`, `MutableInstance`, which is where `perform` and the writes live. `Instance` is an interface over a read-only map (`InstanceImpl`); a `MutableInstance` is backed by a mutable one (`MutableInstanceImpl`) — a read-only row has no `put` at all.
+Processors, which run the attributes:
 
-*Three* main customization points (see [Configuration](#configuration)):
++ `CoreProcessor` - runs the SQL, through a connector (`JdbcConnector`)
++ `ApiClient` - calls the REST API of a server
 
-+ identifiers mapping (snake to camel, prefix/suffix removal, lowercase ...)
+Hooks (see [Configuration](#configuration)):
+
++ [identifiers mapping](#identifiers-mapping) (snake to camel, lowercase, ...)
++ [values filtering](#values-filtering) (trim, parse json, ...)
 + fields filtering (planned)
-+ values filtering (transform timestamps, etc.)
-
-*Two* model definition formats: kddl for <abbr title="Data Definition Language">DDL</abbr> (schema structure), ksql for <abbr title="Data Manipulation Language">DML</abbr> (custom queries and mutations). And *two* concrete database connectors, one for <abbr title="Java DataBase Connectivity">JDBC</abbr> and one for a service <abbr title="Application Programmable Interface">API</abbr>. More to come, hopefully.
-
-*One* goal: maximum simplicity without conceeding anyting to extensibility.
-
-*Zero* annotation. Zero <abbr title="Set Query Language">SQL</abbr> code fragmentation.
 
 ## Quick Start
 
@@ -177,6 +175,9 @@ ExampleDatabase                          MutableExampleDatabase : ExampleDatabas
 
 A row type is an interface, so a table hierarchy (`MutableVip : Vip, MutablePerson`) and mutability
 inherit side by side; the `Impl` class behind it is the storage, and carries the blocking twins.
+Databases, schemas and entities follow the same split as rows: the mutable ones are where `perform`
+and the writes live, and a read-only row has no `put` at all.
+
 The companion object is the entity: `Book.browse()`, `Book.fetch(id)` read through the read-only
 database, `MutableBook.browse()`, `MutableBook.new()` through the mutable one. A row has no
 constructor: `MutableBook.new()` builds one to insert. A key is never set: a generated one comes
@@ -276,7 +277,7 @@ Nested blocks on the same database join the enclosing transaction (single commit
 Database *—— Schema *—— Entity *—— Instance
 ```
 
-*Five* main verbs to interact with attributes:
+The verbs that run an attribute:
 
 + `eval(name, params...)` - returns a scalar value
 + `harvest(name, params...)` - returns a flow of scalar values, the one column of every row
@@ -852,4 +853,4 @@ The `Processor` abstraction makes your code platform-agnostic!
 
 ## Disclaimer
 
-Versions 0.7 and upwards have been co-autored with AI agents.
+Versions 0.7 and upwards have been co-authored with AI agents.
