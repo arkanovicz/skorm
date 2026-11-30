@@ -1,8 +1,25 @@
-# skorm
+# Skorm
 
-*Simple Kotlin Object Relational Mapping*
+*Schema-first object-relational mapping in Kotlin, on the server and in the browser.*
 
-The nicest Kotlin multiplatform ORM around. Fully multiplatform. Coroutines-enabled.
+[Skorm](https://github.com/arkanovicz/skorm) and [Kroom](https://github.com/arkanovicz/kroom) share
+one philosophy: separate the **logic** of an application from its **machinery**. Whoever designs the
+application expresses its operating principles, without having to deal with the complexity of the
+technical layers:
+
+- what the data is: its schema, in [kddl](https://github.com/arkanovicz/kddl);
+- how it is queried and changed: its queries and mutations, in ksql (Skorm);
+- how the application reacts: its states, events and decisions, in Kotlin (Kroom).
+
+Either library works without the other.
+
+With Skorm, you declare the tables and their links in kddl, and your own queries and mutations in
+plain SQL, each under a typed signature. The build generates the Kotlin side: a type per table, a
+function per link, query and mutation. There are no annotations, and no SQL scattered through the code.
+
+The same generated code runs over JDBC on the server, and over a REST API in the browser or a native
+client. Skorm takes care of everyday reads and writes, names, type conversions, connections and
+transactions. A read-only half of the model, enforced by the types, goes to the code that must not write.
 
 ## Concepts
 
