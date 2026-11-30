@@ -17,16 +17,7 @@ With Skorm, you declare tables and links in kddl, queries and mutations in plain
 generates typed Kotlin: a type per table, a function per link, query and mutation. No annotations,
 no SQL in your code.
 
-The model is reentrant: every instance it returns can in turn be navigated, queried and, when mutable,
-changed.
-
-```kotlin
-val book = MutableBook.fetch(1)!!
-book.lend(aliceId)                                  // a mutation
-book.currentBorrower()?.name                        // a query: the row it returns is a Dude
-book.author().titles()                              // a link, then a query
-book.author().books().collect { it.restitute() }    // two links, then a mutation on each row
-```
+The model is reentrant: links, queries and mutations chain freely.
 
 The same code runs over JDBC on the server and over REST in the browser. Immutability is structural:
 the read-only half of the model has no writes to call.
@@ -35,6 +26,11 @@ the read-only half of the model has no writes to call.
 
 A **database** holds **schemas**, a schema holds **entities** (tables or views), an entity holds
 **instances** (rows). All of them only read; their `Mutable` twins add the writes.
+
+An entity fetches its instances: `fetch(key)`, `browse()`. A mutable instance writes itself: `insert()`,
+`update()`, `delete()`.
+
+A **link** between two entities becomes functions on their instances: `book.author()`, `author.books()`.
 
 An **attribute** is a query or a mutation:
 
@@ -46,7 +42,19 @@ An **attribute** is a query or a mutation:
 | `RowSetAttribute` | a `Flow` of rows | `query` |
 | `MutationAttribute` | the number of changed rows, or the generated key | `perform` |
 
+A `Flow` is Kotlin's asynchronous stream: `collect { … }` reads it, element by element.
+
 A **processor** runs the attributes: `CoreProcessor` through a connector (JDBC), `ApiClient` through REST.
+
+All of it is **reentrant**: every instance can in turn be navigated, queried and, when mutable, changed.
+
+```kotlin
+val book = MutableBook.fetch(1)!!
+book.lend(aliceId)                                  // a mutation
+book.currentBorrower()?.name                        // a query: the row it returns is a Dude
+book.author().titles()                              // a link, then a query
+book.author().books().collect { it.restitute() }    // two links, then a mutation on each row
+```
 
 ## Quick Start
 
