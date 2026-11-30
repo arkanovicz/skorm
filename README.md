@@ -34,15 +34,13 @@ A **link** between two entities becomes functions on their instances: `book.auth
 
 An **attribute** is a query or a mutation:
 
-| Attribute | Returns | Verb |
+| Attribute | Returns | Verbs |
 |---|---|---|
-| `ScalarAttribute` | a value | `eval` |
-| `ScalarSetAttribute` | a `Flow` of values | `harvest` |
-| `RowAttribute`, `NullableRowAttribute` | a row | `retrieve` |
-| `RowSetAttribute` | a `Flow` of rows | `query` |
-| `MutationAttribute` | the number of changed rows, or the generated key | `perform` |
-
-A `Flow` is Kotlin's asynchronous stream: `collect { … }` reads it, element by element.
+| `ScalarAttribute` | a value | `eval()` |
+| `ScalarSetAttribute` | a `Flow` of values | `harvest()`, `collect()` |
+| `RowAttribute`, `NullableRowAttribute` | a row | `retrieve()` |
+| `RowSetAttribute` | a `Flow` of rows | `query()`, `collect()` |
+| `MutationAttribute` | the number of changed rows, or the generated key | `perform()` |
 
 A **processor** runs the attributes: `CoreProcessor` through a connector (JDBC), `ApiClient` through REST.
 
