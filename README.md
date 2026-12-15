@@ -91,7 +91,7 @@ database todo_app {
 ```kotlin
 plugins {
     kotlin("multiplatform") version "2.4.0"
-    id("com.republicate.skorm") version "0.35"
+    id("com.republicate.skorm") version "0.36"
 }
 
 skorm {
@@ -106,15 +106,15 @@ kotlin {
     jvm()
     sourceSets {
         commonMain.dependencies {
-            implementation("com.republicate.skorm:skorm-common:0.35")
+            implementation("com.republicate.skorm:skorm-common:0.36")
         }
         // the JVM backend
         jvmMain.dependencies {
-            implementation("com.republicate.skorm:skorm-core:0.35")
-            implementation("com.republicate.skorm:skorm-jdbc:0.35")
+            implementation("com.republicate.skorm:skorm-core:0.36")
+            implementation("com.republicate.skorm:skorm-jdbc:0.36")
             runtimeOnly("com.h2database:h2:2.5.252")
         }
-        // a JS or wasm client takes com.republicate.skorm:skorm-api-client:0.35
+        // a JS or wasm client takes com.republicate.skorm:skorm-api-client:0.36
     }
 }
 ```

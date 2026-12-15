@@ -2,7 +2,7 @@
 
 All notable changes to Skorm are documented in this file.
 
-## [0.36] - unreleased
+## [0.36] - 2026-12-15
 
 ### Fixed
 - Inserting a row that sets no column
