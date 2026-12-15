@@ -103,6 +103,7 @@ kotlin {
         val commonTest by getting {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
                 // TODO - another wizard wanted this... 
                 // implementation(kotlin("test-common"))
                 //implementation(kotlin("test-annotations-common"))

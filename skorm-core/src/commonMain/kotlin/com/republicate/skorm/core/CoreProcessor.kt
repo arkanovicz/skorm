@@ -339,8 +339,11 @@ open class CoreProcessor @JvmOverloads constructor(
     }
 
     private fun Entity.generateInsertStatement(params: Collection<String>): QueryDefinition {
-        val names = params.joinToString(",") { writeMapper(it) }
-        val values = Array(params.size) { "?" }.joinToString(",")
+        // no column set: engines disagree on how to write that, not on a column given its default
+        // (a generated one last: SQL Server refuses it)
+        val names = params.ifEmpty { listOf((fields.values.firstOrNull { !it.isGenerated } ?: fields.values.first()).name) }
+            .joinToString(",") { writeMapper(it) }
+        val values = if (params.isEmpty()) "DEFAULT" else Array(params.size) { "?" }.joinToString(",")
         val stmt = "INSERT INTO ${schema.name}.${writeMapper(name)} ($names) VALUES ($values);"
         var queryParams = params.toMutableList()
         if (primaryKey.size == 1 && primaryKey.first().isGenerated) {
